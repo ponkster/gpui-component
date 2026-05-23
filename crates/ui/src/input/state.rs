@@ -1290,6 +1290,14 @@ impl InputState {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // Single-line inputs stay put on wheel, like a native/web text field:
+        // ignore the event (no horizontal drift) and let it propagate so the
+        // surrounding page scrolls. Otherwise a trackpad's diagonal/vertical
+        // delta scrolls the (overflowing) text sideways and swallows page scroll.
+        if self.mode.is_single_line() {
+            return;
+        }
+
         let line_height = self
             .last_layout
             .as_ref()
